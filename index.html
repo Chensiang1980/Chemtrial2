@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Project ENZYME-CRUSH: Interactive Science Lab</title>
+  <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+  <script src="https://unpkg.com/aframe-environment-component@1.3.2/dist/aframe-environment-component.min.js"></script>
+  <style>
+    #game-hud {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      color: #00ffff;
+      font-family: 'Courier New', monospace;
+      font-weight: bold;
+      background: rgba(10, 5, 15, 0.85);
+      padding: 15px;
+      border: 2px solid #00ffff;
+      border-radius: 8px;
+      box-shadow: 0 0 15px rgba(0, 255, 255, 0.4);
+      z-index: 10;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="game-hud">
+    <div>MISSION: DIGESTION CRUSH</div>
+    <div>ZONE: THE MOUTH CAVITY</div>
+    <div>TARGET: COMPLEX CARBOHYDRATE</div>
+    <div>ACTIVE WEAPON: AMYLASE BLAST (NEON CYAN)</div>
+  </div>
+
+  <a-scene>
+    <a-assets>
+      <audio id="click-sound" src="https://cdn.aframe.io/360-image-gallery-boilerplate/audio/click.ogg"></audio>
+    </a-assets>
+
+    <a-entity environment="preset: magma; horizonColor: #200005; lighting: dark; groundColor: #1a0003; grid: 2x2; gridColor: #ff0055; dressingAmount: 0"></a-entity>
+
+    <a-entity id="rig" position="0 0.5 4">
+      <a-camera id="camera">
+        <a-cursor color="#00ffff" animation__click="property: scale; startEvents: click; from: 0.1 0.1 0.1; to: 1 1 1; dur: 150"></a-cursor>
+      </a-camera>
+      <a-entity laser-controls="hand: left" raycaster="objects: .clickable"></a-entity>
+      <a-entity laser-controls="hand: right" raycaster="objects: .clickable"></a-entity>
+    </a-entity>
+
+    <a-light type="ambient" color="#150005"></a-light>
+    <a-light type="point" color="#00ffff" intensity="1.5" position="0 3.5 -2"></a-light>
+    <a-light type="directional" color="#ff0055" position="-1 4 1"></a-light>
+
+    <a-entity id="starch-target" class="clickable" position="0 1.8 -3"
+              animation__rotate="property: rotation; to: 0 360 360; loop: true; dur: 12000; easing: linear"
+              animation__pulse="property: scale; from: 1 1 1; to: 1.08 1.08 1.08; dir: alternate; loop: true; dur: 1500; easing: easeInOutQuad">
+      
+      <a-sphere radius="0.5" color="#00ffff" material="roughness: 0.2; metalness: 0.5; emissive: #003333" sound="on: click; src: #click-sound"></a-sphere>
+
+      <a-octahedron position="0.7 0.4 0" radius="0.25" color="#00bfff" material="emissive: #002233"></a-octahedron>
+      <a-octahedron position="-0.7 -0.4 0" radius="0.25" color="#00bfff" material="emissive: #002233"></a-octahedron>
+      <a-octahedron position="0 -0.7 0.4" radius="0.25" color="#00bfff" material="emissive: #002233"></a-octahedron>
+      <a-octahedron position="0.4 0.5 -0.5" radius="0.25" color="#00bfff" material="emissive: #002233"></a-octahedron>
+    </a-entity>
+
+    <a-entity text="value: TARGET: STARCH MOLECULE\nUSE AMYLASE POWER TO CRUSH IT!; color: #ffffff; align: center; width: 3.5" position="0 3.2 -3"></a-entity>
+
+    <a-plane position="-2.2 1.8 -2.5" rotation="0 25 0" width="1.6" height="1.1" color="#0a050f" material="opacity: 0.9; transparent: true; shader: flat" id="ui-panel">
+      <a-rect color="#00ffff" width="1.6" height="1.1" material="wireframe: true; linewidth: 2"></a-rect>
+      <a-entity text="value: ENZYME INVENTORY\n\n[1] Amylase - READY\n[2] Protease - LOCKED\n[3] Lipase   - LOCKED; color: #00ffff; width: 2.2; xOffset: 0.05" position="0 0 0.01"></a-entity>
+    </a-plane>
+
+    <a-cylinder position="-3.5 0 -4" radius="0.4" height="5" color="#ff2b54" material="roughness: 0.1; metalness: 0.2; emissive: #3a000a"></a-cylinder>
+    <a-cylinder position="3.5 0 -4" radius="0.4" height="5" color="#ff2b54" material="roughness: 0.1; metalness: 0.2; emissive: #3a000a"></a-cylinder>
+
+  </a-scene>
+
+  <script>
+    const targetElement = document.getElementById('starch-target');
+    const hudElement = document.getElementById('game-hud');
+    let clickCount = 0;
+
+    targetElement.addEventListener('click', function () {
+      clickCount++;
+      
+      if (clickCount === 1) {
+        // First strike visual feedback
+        targetElement.setAttribute('scale', '0.6 0.6 0.6');
+        // Override the pulsing animation to lock the smaller size
+        targetElement.removeAttribute('animation__pulse');
+        hudElement.innerHTML = "<div>MISSION: DIGESTION CRUSH</div><div>ZONE: THE MOUTH CAVITY</div><div>TARGET: STARCH SPLITTING</div><div style='color:#ffcc00;'>STATUS: MALTOSE PRODUCED (Partial Breakdown!)</div>";
+      } else if (clickCount === 2) {
+        // Elimination animation sequence
+        targetElement.setAttribute('animation__sink', 'property: position; to: 0 -4 -3; dur: 800; easing: easeInBack');
+        hudElement.innerHTML = "<div>MISSION: SUCCESS</div><div style='color:#00ff00;'>ZONE: ESOPHAGUS TRANSIT</div><div>CARBOHYDRATE FULLY SPLIT!</div><div>NEXT UP: STOMACH CHAMBER (PROTEINS)</div>";
+        
+        setTimeout(() => {
+          alert("Level 1 Clear! The Starch has been fully digested into Maltose. Transitioning to the stomach...");
+          // Reset Level
+          targetElement.removeAttribute('animation__sink');
+          targetElement.setAttribute('position', '0 1.8 -3');
+          targetElement.setAttribute('scale', '1 1 1');
+          targetElement.setAttribute('animation__pulse', 'property: scale; from: 1 1 1; to: 1.08 1.08 1.08; dir: alternate; loop: true; dur: 1500; easing: easeInOutQuad');
+          clickCount = 0;
+          hudElement.innerHTML = "<div>MISSION: DIGESTION CRUSH</div><div>ZONE: THE MOUTH CAVITY</div><div>TARGET: COMPLEX CARBOHYDRATE</div><div>ACTIVE WEAPON: AMYLASE BLAST (NEON CYAN)</div>";
+        }, 2000);
+      }
+    });
+  </script>
+</body>
+</html>
